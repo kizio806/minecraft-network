@@ -146,10 +146,12 @@ docker compose exec -T survival rcon-cli list
 The native Go binary `./bin/network` manages the entire operational lifecycle:
 
 ```text
-network [flags] <command>
+network [global flags] <command>
 
 Commands:
   init               Launch interactive terminal wizard to configure branding, locale and limits
+  doctor             Run diagnostic checks across Docker, Compose, secrets, and configuration
+  config <subcmd>    Validate or display resolved configuration (validate | show)
   install            Prepare directories, render configs, generate secrets (0600), sync plugins & datapacks
   start              Launch services (optional: --monitoring)
   stop               Safely shut down services

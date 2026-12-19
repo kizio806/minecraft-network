@@ -460,4 +460,41 @@ func TestManager_Restore_Errors(t *testing.T) {
 			t.Fatal("expected error on pg_restore failure during restore")
 		}
 	})
+
+	t.Run("cleans stale staging dirs and cleans up on decrypt failure", func(t *testing.T) {
+		staleDir := filepath.Join(cfg.ProjectDir, ".restore-staging-leftover")
+		if err := os.MkdirAll(staleDir, 0700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(staleDir, "stale.txt"), []byte("stale"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		corruptArchive := filepath.Join(cfg.BackupDir, "corrupt-valid-sha.tar.gz.age")
+		if err := os.WriteFile(corruptArchive, []byte("not-valid-age-ciphertext"), 0600); err != nil {
+			t.Fatal(err)
+		}
+		sum, err := backup.FileSHA256(corruptArchive)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(corruptArchive+".sha256", []byte(sum+"  corrupt-valid-sha.tar.gz.age\n"), 0600); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := mgr.Restore(context.Background(), corruptArchive); err == nil {
+			t.Fatal("expected error on corrupt encrypted archive during restore, got nil")
+		}
+
+		if _, err := os.Stat(staleDir); !os.IsNotExist(err) {
+			t.Fatalf("expected stale staging directory %s to be removed, stat err=%v", staleDir, err)
+		}
+		remaining, err := filepath.Glob(filepath.Join(cfg.ProjectDir, ".restore-staging-*"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(remaining) != 0 {
+			t.Fatalf("expected no remaining staging directories, found %v", remaining)
+		}
+	})
 }
