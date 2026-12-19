@@ -65,17 +65,17 @@ func (p ModrinthProvider) Resolve(ctx context.Context, project, versionID string
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return LockEntry{}, fmt.Errorf("Modrinth returned HTTP %d", resp.StatusCode)
+		return LockEntry{}, fmt.Errorf("modrinth returned HTTP %d", resp.StatusCode)
 	}
 	var v modrinthVersion
 	if err := json.NewDecoder(resp.Body).Decode(&v); err != nil {
 		return LockEntry{}, err
 	}
 	if v.ID != versionID || v.ProjectID != project {
-		return LockEntry{}, fmt.Errorf("Modrinth metadata identity mismatch")
+		return LockEntry{}, fmt.Errorf("modrinth metadata identity mismatch")
 	}
 	if len(v.Files) == 0 {
-		return LockEntry{}, fmt.Errorf("Modrinth version has no files")
+		return LockEntry{}, fmt.Errorf("modrinth version has no files")
 	}
 	f := v.Files[0]
 	return LockEntry{Project: project, Version: v.VersionNumber, VersionID: v.ID, Source: "modrinth", DownloadURL: f.URL, Filename: f.Filename, SHA256: f.Hashes.SHA256, SHA512: f.Hashes.SHA512, Size: f.Size, GameVersions: v.GameVersions, Loaders: v.Loaders, ResolvedAt: v.DatePublished}, nil
