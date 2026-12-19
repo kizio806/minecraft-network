@@ -109,7 +109,7 @@ func TestBackupRestoreHelpers(t *testing.T) {
 	}
 
 	// Valid age keypair encryption & decryption
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +150,7 @@ func TestZipSlipRejection(t *testing.T) {
 	c := operationalConfig(t)
 	c.BackupDir = dir
 
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

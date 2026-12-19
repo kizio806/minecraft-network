@@ -10,7 +10,7 @@ None
 2026-11-12
 
 ## Decision
-Implement disaster recovery using the native Go CLI (`./bin/network backup`), producing gzip-compressed archives encrypted with modern asymmetric `age` (X25519) cryptography. Backups capture an atomic PostgreSQL dump (`pg_dumpall`), server world saves, and plugin configuration templates. Restoration is executed via `./bin/network restore <archive> --yes` using the private identity key (`backup.age-identity`).
+Implement disaster recovery using the native Go CLI (`./bin/network backup`), producing gzip-compressed archives encrypted with modern asymmetric `age` post-quantum hybrid (`mlkem768x25519`) cryptography. Backups capture an atomic PostgreSQL dump (`pg_dumpall`), server world saves, and plugin configuration templates. Restoration is executed via `./bin/network restore <archive> --yes` using the private identity key (`backup.age-identity`).
 
 ## Reason
 Traditional unencrypted backups stored on the local host are vulnerable to data tampering, host compromise, and credential extraction. Asymmetric encryption ensures that the server can create backups using a public recipient key (`backup.age-recipient`) without requiring the private decryption key to reside in runtime memory during production gameplay.

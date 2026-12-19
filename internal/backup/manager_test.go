@@ -69,7 +69,7 @@ func setupTestEnvironment(t *testing.T) (config.Config, *mockRunner) {
 		}
 	}
 
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
