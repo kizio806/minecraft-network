@@ -71,9 +71,10 @@ jobs:
           sha256sum ./*.tar.gz > SHA256SUMS.txt
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
-        with:
-          files: |
-            ./release-assets/*.tar.gz
-            ./release-assets/SHA256SUMS.txt
-          generate_release_notes: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            ./release-assets/*.tar.gz \
+            ./release-assets/SHA256SUMS.txt \
+            --generate-notes

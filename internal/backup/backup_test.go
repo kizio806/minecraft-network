@@ -164,4 +164,22 @@ func TestDecryptAndExtractBackup_RoundtripAndSecurity(t *testing.T) {
 	if err := backup.DecryptAndExtractBackup(symEnc, idPath, destDir); err == nil || !strings.Contains(err.Error(), "links are not permitted") {
 		t.Fatalf("expected symlink rejection error, got %v", err)
 	}
+
+	// Verify error paths for DecryptAndExtractBackup
+	if err := backup.DecryptAndExtractBackup(encPath, filepath.Join(temp, "missing.key"), destDir); err == nil {
+		t.Fatal("expected error for missing identity key")
+	}
+	badKey := filepath.Join(temp, "bad.key")
+	_ = os.WriteFile(badKey, []byte("not-an-age-identity"), 0600)
+	if err := backup.DecryptAndExtractBackup(encPath, badKey, destDir); err == nil || !strings.Contains(err.Error(), "invalid backup identity") {
+		t.Fatalf("expected invalid identity error, got %v", err)
+	}
+	if err := backup.DecryptAndExtractBackup(filepath.Join(temp, "missing.age"), idPath, destDir); err == nil {
+		t.Fatal("expected error for missing archive")
+	}
+	corruptEnc := filepath.Join(temp, "corrupt.age")
+	_ = os.WriteFile(corruptEnc, []byte("not-valid-age-ciphertext"), 0600)
+	if err := backup.DecryptAndExtractBackup(corruptEnc, idPath, destDir); err == nil || !strings.Contains(err.Error(), "backup decryption failed") {
+		t.Fatalf("expected decryption failure error, got %v", err)
+	}
 }
