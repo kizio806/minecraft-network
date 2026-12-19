@@ -88,7 +88,20 @@ func TestEncryptBackup_Errors(t *testing.T) {
 		t.Fatalf("expected invalid backup recipient error, got: %v", err)
 	}
 
-	id, err := age.GenerateX25519Identity()
+	emptyRecipient := filepath.Join(temp, "rec_empty.txt")
+	_ = os.WriteFile(emptyRecipient, []byte("# comment only\n"), 0600)
+	if err := backup.EncryptBackup(inputFile, outFile, emptyRecipient); err == nil || !strings.Contains(err.Error(), "invalid backup recipient") {
+		t.Fatalf("expected invalid backup recipient error for empty file, got: %v", err)
+	}
+
+	legacyRecipient := filepath.Join(temp, "rec_legacy_x25519.txt")
+	// Legacy X25519 recipient must be rejected when creating new post-quantum backups.
+	_ = os.WriteFile(legacyRecipient, []byte("age1ql3z7hjy54pw3hyww5ayyfg7zqgvc7w3j2elw8zmrj2kg5sfn9aqmcac8p\n"), 0600)
+	if err := backup.EncryptBackup(inputFile, outFile, legacyRecipient); err == nil || !strings.Contains(err.Error(), "invalid backup recipient") {
+		t.Fatalf("expected legacy X25519 recipient rejection, got: %v", err)
+	}
+
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,7 +137,7 @@ func TestDecryptBackup_Errors(t *testing.T) {
 		t.Fatalf("expected invalid backup identity error, got: %v", err)
 	}
 
-	id1, _ := age.GenerateX25519Identity()
+	id1, _ := age.GenerateHybridIdentity()
 	validIdentity1 := filepath.Join(temp, "id_valid1.txt")
 	_ = os.WriteFile(validIdentity1, []byte(id1.String()+"\n"), 0600)
 
@@ -139,7 +152,7 @@ func TestDecryptBackup_Errors(t *testing.T) {
 		t.Fatalf("expected backup decryption failed error, got: %v", err)
 	}
 
-	id2, _ := age.GenerateX25519Identity()
+	id2, _ := age.GenerateHybridIdentity()
 	rec2Path := filepath.Join(temp, "rec2.txt")
 	_ = os.WriteFile(rec2Path, []byte(id2.Recipient().String()+"\n"), 0600)
 

@@ -103,7 +103,7 @@ func operationalConfig(t *testing.T) Config {
 	if err := os.WriteFile(filepath.Join(c.ProjectDir, "configs/proxy/velocity.toml"), []byte("bind = \"0.0.0.0:25565\"\n"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	id, e := age.GenerateX25519Identity()
+	id, e := age.GenerateHybridIdentity()
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -282,7 +282,7 @@ func TestEncryptedBackupRejectsWrongOrCorruptKey(t *testing.T) {
 	if len(matches) != 1 {
 		t.Fatal(matches)
 	}
-	wrong, e := age.GenerateX25519Identity()
+	wrong, e := age.GenerateHybridIdentity()
 	if e != nil {
 		t.Fatal(e)
 	}
