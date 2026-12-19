@@ -31,4 +31,5 @@ jobs:
         with:
           fail-on-severity: high
           comment-summary-in-pr: always
-          allow-licenses: Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, EPL-2.0, MPL-2.0, LGPL-3.0, GPL-3.0, CC0-1.0, ISC
+          # Include Google's Go PATENTS grant (paired with BSD-3-Clause on golang.org/x/* modules).
+          allow-licenses: Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, EPL-2.0, MPL-2.0, LGPL-3.0, GPL-3.0, CC0-1.0, ISC, LicenseRef-scancode-google-patent-license-golang
