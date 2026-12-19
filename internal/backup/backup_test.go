@@ -2,7 +2,9 @@ package backup_test
 
 import (
 	"archive/tar"
+	"bytes"
 	"compress/gzip"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -182,4 +184,57 @@ func TestDecryptAndExtractBackup_RoundtripAndSecurity(t *testing.T) {
 	if err := backup.DecryptAndExtractBackup(corruptEnc, idPath, destDir); err == nil || !strings.Contains(err.Error(), "backup decryption failed") {
 		t.Fatalf("expected decryption failure error, got %v", err)
 	}
+	dirKey := filepath.Join(temp, "dir.key")
+	if err := os.MkdirAll(dirKey, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := backup.DecryptAndExtractBackup(encPath, dirKey, destDir); err == nil {
+		t.Fatal("expected error when identity path is a directory")
+	}
+}
+
+func TestExtractTarGzStream_Errors(t *testing.T) {
+	destDir := t.TempDir()
+
+	t.Run("invalid gzip stream", func(t *testing.T) {
+		err := backup.ExtractTarGzStream(strings.NewReader("not-gzip"), destDir)
+		if err == nil {
+			t.Fatal("expected error for non-gzip stream, got nil")
+		}
+	})
+
+	t.Run("corrupt tar stream inside valid gzip", func(t *testing.T) {
+		var buf bytes.Buffer
+		gz := gzip.NewWriter(&buf)
+		if _, err := gz.Write([]byte("corrupt-tar-header-bytes")); err != nil {
+			t.Fatal(err)
+		}
+		if err := gz.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if err := backup.ExtractTarGzStream(&buf, destDir); err == nil {
+			t.Fatal("expected error for corrupt tar stream, got nil")
+		}
+	})
+
+	t.Run("hardlink rejected", func(t *testing.T) {
+		var buf bytes.Buffer
+		gz := gzip.NewWriter(&buf)
+		tw := tar.NewWriter(gz)
+		if err := tw.WriteHeader(&tar.Header{
+			Name:     "configs/hardlink",
+			Typeflag: tar.TypeLink,
+			Linkname: "configs/target",
+			Mode:     0600,
+		}); err != nil {
+			t.Fatal(err)
+		}
+		_ = tw.Close()
+		_ = gz.Close()
+
+		err := backup.ExtractTarGzStream(&buf, destDir)
+		if !errors.Is(err, backup.ErrUnsafeArchivePath) {
+			t.Fatalf("expected ErrUnsafeArchivePath for hardlink, got %v", err)
+		}
+	})
 }
