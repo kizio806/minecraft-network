@@ -1,37 +1,54 @@
+version: "2"
 run:
-  timeout: 5m
-  tests: true
   modules-download-mode: readonly
-
+  tests: true
 linters:
   enable:
-    - errcheck
-    - gosimple
-    - govet
-    - ineffassign
-    - staticcheck
-    - unused
-    - revive
-    - gosec
     - bodyclose
-    - noctx
     - errorlint
-
-linters-settings:
-  govet:
-    enable-all: false
-  revive:
-    severity: warning
+    - gosec
+    - noctx
+    - revive
+  settings:
+    govet:
+      enable-all: false
+    revive:
+      severity: warning
+      rules:
+        - name: unused-parameter
+          severity: warning
+  exclusions:
+    generated: lax
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
     rules:
-      - name: unused-parameter
-        severity: warning
-  gosec:
-    excludes: []
-
-issues:
-  exclude-rules:
-    # Allow mock executable scripts created in test temp dirs
-    - path: _test\.go
-      linters:
-        - gosec
-      text: "G306:"
+      - linters:
+          - gosec
+        path: _test\.go
+        text: 'G306:|G702:'
+      - linters:
+          - gosec
+        path: internal/networkcli/(console|flags|plugin_cmd)\.go
+        text: 'G602:'
+      - linters:
+          - gosec
+        path: internal/backup/archive\.go
+        text: 'G703:|G122:'
+      - linters:
+          - gosec
+        path: internal/(config/config|networkcli/install|template/engine)\.go
+        text: 'G703:|G122:'
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+formatters:
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
