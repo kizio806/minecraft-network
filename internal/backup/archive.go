@@ -124,7 +124,13 @@ func ExtractBackupArchive(plainArchive, tempDir string) error {
 		return err
 	}
 	defer f.Close()
-	gz, err := gzip.NewReader(f)
+	return ExtractTarGzStream(f, tempDir)
+}
+
+// ExtractTarGzStream safely unpackages a gzipped tar stream into tempDir,
+// blocking directory traversal, symlinks/hardlinks, and oversized entries.
+func ExtractTarGzStream(r io.Reader, tempDir string) error {
+	gz, err := gzip.NewReader(r)
 	if err != nil {
 		return err
 	}
@@ -138,6 +144,9 @@ func ExtractBackupArchive(plainArchive, tempDir string) error {
 		}
 		if err != nil {
 			return err
+		}
+		if h.Typeflag == tar.TypeSymlink || h.Typeflag == tar.TypeLink {
+			return fmt.Errorf("%w: links are not permitted in backup archives: %s", ErrUnsafeArchivePath, h.Name)
 		}
 		name := filepath.Clean(h.Name)
 		if filepath.IsAbs(name) || strings.HasPrefix(name, "..") || strings.Contains(name, "/../") || strings.Contains(name, `\..\`) {

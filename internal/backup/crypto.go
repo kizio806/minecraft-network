@@ -113,3 +113,29 @@ func DecryptBackup(input, identityPath string) (string, error) {
 	}
 	return path, nil
 }
+
+// DecryptAndExtractBackup streams an age-encrypted tar.gz archive directly into destDir
+// without materializing an intermediate plaintext archive in /tmp.
+func DecryptAndExtractBackup(input, identityPath, destDir string) error {
+	if err := SecureKeyFile(identityPath); err != nil {
+		return err
+	}
+	b, err := os.ReadFile(identityPath)
+	if err != nil {
+		return err
+	}
+	identities, err := age.ParseIdentities(strings.NewReader(string(b)))
+	if err != nil || len(identities) == 0 {
+		return errors.New("invalid backup identity")
+	}
+	in, err := os.Open(input)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	reader, err := age.Decrypt(in, identities...)
+	if err != nil {
+		return errors.New("backup decryption failed")
+	}
+	return ExtractTarGzStream(reader, destDir)
+}

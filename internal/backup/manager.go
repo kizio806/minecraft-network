@@ -175,19 +175,20 @@ func (m *Manager) Restore(ctx context.Context, archive string) error {
 		return errors.New("backup checksum mismatch")
 	}
 
-	plain, err := DecryptBackup(archive, m.Config.BackupIdentityFile)
-	if err != nil {
-		return err
+	// Clean up any stale staging directories left behind by an interrupted restore.
+	if stale, globErr := filepath.Glob(filepath.Join(m.Config.ProjectDir, ".restore-staging-*")); globErr == nil {
+		for _, dir := range stale {
+			_ = os.RemoveAll(dir)
+		}
 	}
-	defer os.Remove(plain)
 
-	temp, err := os.MkdirTemp("", "minecraft-restore-")
+	temp, err := os.MkdirTemp(m.Config.ProjectDir, ".restore-staging-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(temp)
 
-	if err := ExtractBackupArchive(plain, temp); err != nil {
+	if err := DecryptAndExtractBackup(archive, m.Config.BackupIdentityFile, temp); err != nil {
 		return err
 	}
 
