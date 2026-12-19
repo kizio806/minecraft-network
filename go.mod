@@ -5,7 +5,7 @@ go 1.24
 require (
 	filippo.io/age v1.2.1
 	github.com/bwmarrin/discordgo v0.29.0
-	github.com/charmbracelet/huh v1.0.0
+	github.com/charmbracelet/huh v1.0.1
 	github.com/charmbracelet/lipgloss v1.1.0
 	github.com/charmbracelet/x/term v0.2.1
 	github.com/lib/pq v1.12.3
