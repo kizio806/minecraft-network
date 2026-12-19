@@ -349,7 +349,7 @@ func TestMainInvocation(t *testing.T) {
 		return
 	}
 	// #nosec G204 -- test subprocess execution of test binary
-	cmd := exec.Command(os.Args[0], "-test.run=TestMainInvocation")
+	cmd := exec.CommandContext(context.Background(), os.Args[0], "-test.run=TestMainInvocation")
 	cmd.Env = append(os.Environ(), "FLAG_TEST_DISCORD_MAIN=1")
 	err := cmd.Run()
 	if err != nil {

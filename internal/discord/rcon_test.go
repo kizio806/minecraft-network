@@ -57,7 +57,7 @@ func TestDefaultConsoleExecutor(t *testing.T) {
 
 func startMockRconServer(t *testing.T, expectedPassword string, commandResponses map[string]string) (string, func()) {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln, err := (&net.ListenConfig{}).Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("failed to listen on loopback: %v", err)
 	}
@@ -99,7 +99,8 @@ func startMockRconServer(t *testing.T, expectedPassword string, commandResponses
 					}
 					body := string(bodyBytes)
 
-					if pktType == 3 { // AUTH
+					switch pktType {
+					case 3: // AUTH
 						if body == expectedPassword {
 							authenticated = true
 							// Send auth success
@@ -109,7 +110,7 @@ func startMockRconServer(t *testing.T, expectedPassword string, commandResponses
 							sendMockPacket(c, -1, 2, "")
 							return
 						}
-					} else if pktType == 2 { // EXEC
+					case 2: // EXEC
 						if !authenticated {
 							return
 						}
@@ -365,7 +366,7 @@ func TestNetworkRconClientAndExecutor(t *testing.T) {
 	})
 
 	t.Run("rcon server responds with empty response before auth success", func(t *testing.T) {
-		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
 		if err != nil {
 			t.Fatalf("failed to listen: %v", err)
 		}
@@ -400,7 +401,7 @@ func TestNetworkRconClientAndExecutor(t *testing.T) {
 	})
 
 	t.Run("rcon server closes connection following empty packet during auth", func(t *testing.T) {
-		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
 		if err != nil {
 			t.Fatalf("failed to listen: %v", err)
 		}
@@ -432,7 +433,7 @@ func TestNetworkRconClientAndExecutor(t *testing.T) {
 	})
 
 	t.Run("rcon server immediate disconnect on auth", func(t *testing.T) {
-		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
 		if err != nil {
 			t.Fatalf("failed to listen: %v", err)
 		}
@@ -469,7 +470,7 @@ func TestNetworkRconClientAndExecutor(t *testing.T) {
 	})
 
 	t.Run("rcon execute server disconnects before response", func(t *testing.T) {
-		ln, err := net.Listen("tcp", "127.0.0.1:0")
+		ln, err := (&net.ListenConfig{}).Listen(ctx, "tcp", "127.0.0.1:0")
 		if err != nil {
 			t.Fatalf("failed to listen: %v", err)
 		}
