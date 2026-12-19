@@ -51,7 +51,7 @@ func TestZipSlipRejection(t *testing.T) {
 
 func TestCryptoRoundtrip(t *testing.T) {
 	temp := t.TempDir()
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,7 +92,7 @@ func TestCryptoRoundtrip(t *testing.T) {
 
 func TestDecryptAndExtractBackup_RoundtripAndSecurity(t *testing.T) {
 	temp := t.TempDir()
-	id, err := age.GenerateX25519Identity()
+	id, err := age.GenerateHybridIdentity()
 	if err != nil {
 		t.Fatal(err)
 	}

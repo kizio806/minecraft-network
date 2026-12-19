@@ -36,7 +36,7 @@ func SecureKeyFile(path string) error {
 	return nil
 }
 
-// EncryptBackup encrypts an input tar.gz file using an age X25519 recipient.
+// EncryptBackup encrypts an input tar.gz file using post-quantum hybrid age recipients.
 func EncryptBackup(input, output, recipientPath string) error {
 	if err := SecureKeyFile(recipientPath); err != nil {
 		return err
@@ -45,8 +45,11 @@ func EncryptBackup(input, output, recipientPath string) error {
 	if err != nil {
 		return err
 	}
-	recipient, err := age.ParseX25519Recipient(strings.TrimSpace(string(b)))
-	if err != nil {
+	recipients, err := age.ParsePostQuantumRecipients(strings.NewReader(strings.TrimSpace(string(b))))
+	if err != nil || len(recipients) == 0 {
+		if err == nil {
+			err = errors.New("no post-quantum recipients found")
+		}
 		return fmt.Errorf("invalid backup recipient: %w", err)
 	}
 	in, err := os.Open(input)
@@ -58,7 +61,7 @@ func EncryptBackup(input, output, recipientPath string) error {
 	if err != nil {
 		return err
 	}
-	writer, err := age.Encrypt(out, recipient)
+	writer, err := age.Encrypt(out, recipients...)
 	if err != nil {
 		_ = out.Close()
 		return err
@@ -75,7 +78,7 @@ func EncryptBackup(input, output, recipientPath string) error {
 	return out.Close()
 }
 
-// DecryptBackup decrypts an age encrypted file using an age X25519 identity.
+// DecryptBackup decrypts an age encrypted file using an age identity file.
 func DecryptBackup(input, identityPath string) (string, error) {
 	if err := SecureKeyFile(identityPath); err != nil {
 		return "", err
