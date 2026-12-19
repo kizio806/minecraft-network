@@ -46,10 +46,7 @@ func EncryptBackup(input, output, recipientPath string) error {
 		return err
 	}
 	recipients, err := age.ParsePostQuantumRecipients(strings.NewReader(strings.TrimSpace(string(b))))
-	if err != nil || len(recipients) == 0 {
-		if err == nil {
-			err = errors.New("no post-quantum recipients found")
-		}
+	if err != nil {
 		return fmt.Errorf("invalid backup recipient: %w", err)
 	}
 	in, err := os.Open(input)
